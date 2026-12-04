@@ -1,0 +1,65 @@
+name: FlashDesk daily risk batch
+
+on:
+  schedule:
+    # 06:40 ET on weekdays (11:40 UTC): after FRED posts the prior day's Treasury/OAS data
+    - cron: "40 11 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = fetch + risk engine + dbt + tests; fetch-only = refresh data/raw only"
+        required: true
+        default: full
+        type: choice
+        options: [full, fetch-only]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flashdesk-batch
+  cancel-in-progress: false
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch real market data (FRED + Yahoo)
+        run: python -m flashdesk.fetch_data
+
+      - name: Run risk engine (P&L, explain, VaR/ES, backtest, PLA, stress, capital, limits, note)
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'full' }}
+        run: python -m flashdesk.run_all
+
+      - name: Build dbt marts and run dbt tests
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'full' }}
+        run: |
+          dbt build --project-dir dbt --profiles-dir dbt
+          python -m flashdesk.export_marts
+
+      - name: Unit + reconciliation tests
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'full' }}
+        run: pytest -q
+
+      - name: Commit refreshed data and outputs
+        run: |
+          git config user.name "flashdesk-bot"
+          git config user.email "flashdesk-bot@users.noreply.github.com"
+          git add data/raw data/reference exports reports || true
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "batch: market data + risk outputs as of $(date -u +%Y-%m-%d)"
+            git push
+          fi
