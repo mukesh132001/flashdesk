@@ -5,10 +5,12 @@ methodology choices are visible in one file rather than scattered through the co
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+# FLASHDESK_HOME lets tests run the whole pipeline in a scratch directory (synthetic data).
+ROOT = Path(os.environ.get("FLASHDESK_HOME", Path(__file__).resolve().parents[1]))
 DATA_RAW = ROOT / "data" / "raw"
 DATA_REF = ROOT / "data" / "reference"
 WAREHOUSE = ROOT / "warehouse" / "flashdesk.duckdb"

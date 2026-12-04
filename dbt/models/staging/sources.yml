@@ -1,0 +1,33 @@
+version: 2
+sources:
+  - name: engine
+    description: Raw outputs of the Python risk engine (flashdesk.run_all), one table per module.
+    schema: engine
+    tables:
+      - name: run_meta
+      - name: dim_desk
+      - name: dim_factor
+      - name: instruments
+      - name: trades
+      - name: positions_asof
+      - name: market_levels
+      - name: proxy_fits
+      - name: pnl_lines
+      - name: risk_daily
+      - name: sens_daily
+      - name: ses_daily
+      - name: backtest_daily
+      - name: backtest_summary
+      - name: pla_metrics
+      - name: stress_results
+      - name: stress_shocks
+      - name: reverse_stress
+      - name: reverse_stress_moves
+      - name: sa_sensitivities
+      - name: sa_capital
+      - name: capital_summary
+      - name: limits
+      - name: limit_usage
+      - name: inventory_aging
+      - name: vol_regime
+      - name: concentration

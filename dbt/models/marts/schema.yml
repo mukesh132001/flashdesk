@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: fct_daily_pnl
+    description: Daily hypothetical P&L (HPL) per desk and total, with risk-model P&L (RTPL) and MTD/YTD/ITD.
+    columns:
+      - name: pnl_key
+        tests: [unique, not_null]
+      - name: desk
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_desk'), field: desk}}
+      - name: hpl
+        tests: [not_null]
+
+  - name: fct_pnl_explain
+    description: Delta-based P&L explain by component; unexplained flagged when above $ and % thresholds.
+    columns:
+      - name: explain_key
+        tests: [unique, not_null]
+      - name: component
+        tests:
+          - accepted_values:
+              arguments:
+                values: [carry_theta, rates_delta, credit_delta, fx_delta, equity_delta, vega, commodity_delta, unexplained]
+
+  - name: fct_var_es
+    description: HS and parametric VaR, 1d ES, FRTB-style 10d LH-scaled ES and stressed ES per desk/day.
+    columns:
+      - name: risk_key
+        tests: [unique, not_null]
+      - name: var99_hs
+        tests: [not_null]
+
+  - name: fct_backtest
+    description: Daily VaR backtest with rolling 250-day exception counts and traffic-light zone.
+    columns:
+      - name: backtest_key
+        tests: [unique, not_null]
+      - name: zone
+        tests:
+          - accepted_values: {arguments: {values: [GREEN, AMBER, RED]}}
+
+  - name: fct_pla
+    description: FRTB P&L attribution test (Spearman, KS) per desk.
+    columns:
+      - name: desk
+        tests: [unique, not_null]
+      - name: pla_zone
+        tests:
+          - accepted_values: {arguments: {values: [GREEN, AMBER, RED]}}
+
+  - name: fct_stress
+    columns:
+      - name: stress_key
+        tests: [unique, not_null]
+
+  - name: fct_capital
+    columns:
+      - name: desk
+        tests: [unique, not_null]
+
+  - name: fct_limits
+    columns:
+      - name: limit_key
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values: {arguments: {values: [OK, WARNING, BREACH]}}
+
+  - name: dim_desk
+    columns:
+      - name: desk
+        tests: [unique, not_null]

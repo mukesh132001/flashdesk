@@ -1,0 +1,7 @@
+flashdesk:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FLASHDESK_DB', 'warehouse/flashdesk.duckdb') }}"
+      threads: 4
