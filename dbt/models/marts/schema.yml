@@ -40,6 +40,9 @@ models:
       - name: zone
         tests:
           - accepted_values: {arguments: {values: [GREEN, AMBER, RED]}}
+      - name: zone_fhs
+        tests:
+          - accepted_values: {arguments: {values: [GREEN, AMBER, RED]}}
 
   - name: fct_pla
     description: FRTB P&L attribution test (Spearman, KS) per desk.
@@ -67,6 +70,14 @@ models:
       - name: status
         tests:
           - accepted_values: {arguments: {values: [OK, WARNING, BREACH]}}
+
+  - name: fct_nmrf
+    description: FRTB risk-factor eligibility test per risk factor and NMRF stressed add-on.
+    columns:
+      - name: risk_factor
+        tests: [not_null]
+      - name: modellable
+        tests: [not_null]
 
   - name: dim_desk
     columns:

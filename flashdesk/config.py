@@ -158,3 +158,19 @@ LIMIT_WARN = 0.80
 LIMIT_BREACH = 1.00
 
 RANDOM_SEED = 42
+
+# Filtered historical simulation / EWMA (RiskMetrics decay)
+EWMA_LAMBDA = 0.94
+
+# Actual P&L (APL): execution cost model for new trades. Half bid/offer as a fraction of the
+# instrument's notional unit value (bonds: face; FX: spot; ETFs/crude: price; options: premium)
+# plus commissions per unit. Fictional but market-typical.
+HALF_SPREAD = {"UST": 0.5 / 32 / 100, "IG": 0.10 / 100 / 2, "HY": 0.25 / 100 / 2, "etf": 0.5e-4, "HYG": 1.0e-4,
+               "fx_spot": 0.3e-4, "fx_fwd": 0.5e-4, "eq_option": 0.02, "commodity": 0.0003}
+COMMISSION = {"etf": 0.005, "commodity": 0.0015}          # $ per share / per barrel
+
+# NMRF: FRTB risk-factor eligibility test (MAR31.12) and stress scenario for idiosyncratic spreads
+RFET_MIN_OBS = 24
+RFET_MIN_PER_90D = 4
+RFET_ALT_MIN_OBS = 100
+NMRF_IDIO_SHARE = 0.5     # share of the index stressed move assumed idiosyncratic for issuer basis

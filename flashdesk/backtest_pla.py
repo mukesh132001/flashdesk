@@ -13,18 +13,34 @@ from .var import backtest_zone, frtb_plus_factor
 # ------------------------------------------------------------------------------------
 # Backtesting
 # ------------------------------------------------------------------------------------
+VAR_COLS = ["var99_hs", "var975_hs", "var99_fhs", "var975_fhs", "var99_ewma"]
+
+
 def backtest_frame(desk_pnl: pd.DataFrame, risk: pd.DataFrame) -> pd.DataFrame:
     """Align P&L on day t with VaR estimated at EOD t-1 (previous calc date).
 
-    desk_pnl: date, desk, hpl, rtpl          risk: date, desk, var99_hs, var975_hs
+    desk_pnl: date, desk, hpl, rtpl[, apl]     risk: date, desk, var99_hs, var975_hs[, var99_fhs, ...]
+    FRTB backtests both HPL and APL; the zone uses the larger of the two exception counts.
     """
-    r = risk[["date", "desk", "var99_hs", "var975_hs"]].sort_values(["desk", "date"]).copy()
-    r[["var99_prev", "var975_prev"]] = r.groupby("desk")[["var99_hs", "var975_hs"]].shift(1)
-    bt = desk_pnl.merge(r[["date", "desk", "var99_prev", "var975_prev"]], on=["date", "desk"], how="inner")
+    cols = [c for c in VAR_COLS if c in risk.columns]
+    r = risk[["date", "desk"] + cols].sort_values(["desk", "date"]).copy()
+    prev = [c.replace("_hs", "") + "_prev" if c.endswith("_hs") else c + "_prev" for c in cols]
+    r[prev] = r.groupby("desk")[cols].shift(1)
+    p = desk_pnl.copy()
+    if "apl" not in p:
+        p["apl"] = p["hpl"]
+    bt = p.merge(r[["date", "desk"] + prev], on=["date", "desk"], how="inner")
     bt = bt.dropna(subset=["var99_prev"]).sort_values(["desk", "date"])
     bt["exception_99"] = bt["hpl"] < -bt["var99_prev"]
     bt["exception_975"] = bt["hpl"] < -bt["var975_prev"]
+    bt["exception_99_apl"] = bt["apl"] < -bt["var99_prev"]
+    bt["exception_975_apl"] = bt["apl"] < -bt["var975_prev"]
     bt["exception_99_rtpl"] = bt["rtpl"] < -bt["var99_prev"]
+    if "var99_fhs_prev" in bt:
+        bt["exception_99_fhs"] = bt["hpl"] < -bt["var99_fhs_prev"]
+        bt["exception_975_fhs"] = bt["hpl"] < -bt["var975_fhs_prev"]
+    if "var99_ewma_prev" in bt:
+        bt["exception_99_ewma"] = bt["hpl"] < -bt["var99_ewma_prev"]
     return bt.reset_index(drop=True)
 
 
@@ -33,11 +49,22 @@ def backtest_summary(bt: pd.DataFrame, days: int = BACKTEST_DAYS) -> pd.DataFram
     for desk, g in bt.groupby("desk", sort=False):
         g = g.sort_values("date").tail(days)
         n99, n975 = int(g.exception_99.sum()), int(g.exception_975.sum())
-        rows.append(dict(desk=desk, window_start=g.date.min(), window_end=g.date.max(), observations=len(g),
-                         exceptions_99=n99, exceptions_975=n975, zone=backtest_zone(n99),
-                         plus_factor=frtb_plus_factor(n99), multiplier_mc=1.5 + frtb_plus_factor(n99),
-                         frtb_desk_backtest_pass=(n99 <= FRTB_DESK_MAX_EXC_99) and (n975 <= FRTB_DESK_MAX_EXC_975),
-                         exceptions_99_rtpl=int(g.exception_99_rtpl.sum())))
+        a99, a975 = int(g.exception_99_apl.sum()), int(g.exception_975_apl.sum())
+        worst = max(n99, a99)
+        row = dict(desk=desk, window_start=g.date.min(), window_end=g.date.max(), observations=len(g),
+                   exceptions_99=n99, exceptions_975=n975, exceptions_99_apl=a99, exceptions_975_apl=a975,
+                   zone=backtest_zone(worst), plus_factor=frtb_plus_factor(worst),
+                   multiplier_mc=1.5 + frtb_plus_factor(worst),
+                   frtb_desk_backtest_pass=(max(n99, a99) <= FRTB_DESK_MAX_EXC_99) and
+                                           (max(n975, a975) <= FRTB_DESK_MAX_EXC_975),
+                   exceptions_99_rtpl=int(g.exception_99_rtpl.sum()))
+        if "exception_99_fhs" in g:
+            f = int(g.exception_99_fhs.sum())
+            row.update(exceptions_99_fhs=f, exceptions_975_fhs=int(g.exception_975_fhs.sum()), zone_fhs=backtest_zone(f))
+        if "exception_99_ewma" in g:
+            e = int(g.exception_99_ewma.sum())
+            row.update(exceptions_99_ewma=e, zone_ewma=backtest_zone(e))
+        rows.append(row)
     return pd.DataFrame(rows)
 
 

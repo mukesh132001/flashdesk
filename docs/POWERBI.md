@@ -29,7 +29,7 @@ Load these tables:
 | `fct_backtest` | date x desk | Model Health |
 | `fct_pla`, `fct_pla_daily` | desk; date x desk | Model Health |
 | `fct_stress`, `fct_reverse_stress` | scenario x desk; desk x factor | Stress |
-| `fct_capital` | desk | Capital/RWA |
+| `fct_capital`, `fct_nmrf` | desk; risk factor | Capital/RWA |
 | `fct_limits`, `fct_inventory_aging` | date x desk x metric; lot | Limits |
 | `fct_radar`, `fct_data_quality` | factor / desk x factor | Radar, footer |
 
@@ -91,6 +91,13 @@ Zone Colour =
 SWITCH ( COALESCE ( [PLA Zone], [Backtest Zone] ),
          "GREEN", "#1E8E3E", "AMBER", "#F9AB00", "RED", "#D93025", "#9AA0A6" )
 
+APL = CALCULATE ( SUM ( fct_daily_pnl[apl] ), fct_daily_pnl[pnl_date] = [Latest Date] )
+New Trade P&L YTD = CALCULATE ( SUM ( fct_daily_pnl[new_trade_pnl] ), fct_daily_pnl[desk] <> "TOTAL" )
+VaR 99 FHS = CALCULATE ( SUM ( fct_var_es[var99_fhs] ), fct_var_es[is_latest] = TRUE () )
+FHS Exceptions = CALCULATE ( SUM ( fct_backtest[exceptions_99_fhs_250d] ), fct_backtest[is_latest] = TRUE () )
+NMRF Count = CALCULATE ( DISTINCTCOUNT ( fct_nmrf[risk_factor] ), fct_nmrf[modellable] = FALSE () )
+NMRF SES = SUM ( fct_capital[ses_nmrf] )
+
 Worst Stress Loss = MIN ( fct_stress[pnl] )
 
 SA Capital = SUM ( fct_capital[sa_capital] )
@@ -114,13 +121,15 @@ Use **Zone Colour** as *Conditional formatting → Field value* on cards and tab
    Lines: `var99_hs` vs `var99_param` over time, with `var99_limit` as a constant line. Table by desk:
    VaR95/99, ES 1d, ES 10d LH, stressed ES, param/HS ratio.
 3. **Model Health.** Backtest chart: columns = `hpl`, line = `minus_var99`, by date, for one desk
-   (slicer); exceptions highlighted with conditional formatting on `exception_99`. Traffic-light
-   table: desk, exceptions, zone. PLA: scatter of `fct_pla_daily[hpl]` (x) vs `rtpl` (y) with
+   (slicer), with `minus_var99_fhs` as a second line; exceptions highlighted with conditional
+   formatting on `exception_99`. Traffic-light table: desk, HPL / APL / FHS / EWMA exceptions and zones. PLA: scatter of `fct_pla_daily[hpl]` (x) vs `rtpl` (y) with
    `in_pla_window = TRUE`, plus a table of Spearman, KS and zones. Credit should show red.
 4. **Stress.** Matrix of scenario x desk P&L with a red/green diverging background. Bar of TOTAL
    P&L by scenario. Card: Worst Stress Loss. Reverse-stress table: desk, `k_sigma_1d`,
    `one_in_n_days`, and the factor moves.
-5. **Capital/RWA.** Stacked bar of `sa_girr / sa_csr / sa_equity / sa_commodity / sa_fx` by desk.
+5. **Capital/RWA.** Stacked bar of `sa_girr / sa_csr / sa_equity / sa_equity_vega / sa_equity_curvature /
+   sa_commodity / sa_fx` by desk. NMRF table from `fct_nmrf`: factor, observations, min per 90d,
+   modellable, ISES.
    Table: desk, PLA zone, backtest pass, approach (IMA/SA), IMA proxy, SA capital, capital used, RWA.
 6. **Limits.** Table of latest `fct_limits` with utilisation data bars and a status icon (80% / 100%).
    Line of utilisation over time per metric. Inventory aging stacked bar of `market_value` by

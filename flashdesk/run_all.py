@@ -20,14 +20,18 @@ from .book import Book, load_or_create_book
 from .engine import SCOPES, Engine, calc_dates
 from .limits_radar import (LIMITS, concentration, desk_metrics, inventory_aging, limit_usage, limits_table,
                            vol_regime)
+from .apl import new_trade_pnl
 from .market import build_market
+from .nmrf import identify, nmrf_ses
 from .note import build_note
-from .sa_capital import sa_capital, sa_sensitivities
+from .pricing import price
+from .sa_capital import sa_capital, sa_option_rows, sa_sensitivities
 from .stress import reverse_stress, run_stress
 
 
 def _desk_pnl(pnl_lines: pd.DataFrame) -> pd.DataFrame:
-    cols = ["hpl", "rtpl", "theta", "ex_rates", "ex_credit", "ex_fx", "ex_equity", "ex_vol", "ex_commodity", "unexplained"]
+    cols = ["hpl", "rtpl", "theta", "ex_rates", "ex_credit", "ex_fx", "ex_equity", "ex_vol", "ex_commodity",
+            "unexplained", "new_trade_pnl", "apl"]
     desk = pnl_lines.groupby(["date", "desk"], as_index=False)[cols].sum()
     tot = pnl_lines.groupby("date", as_index=False)[cols].sum().assign(desk="TOTAL")
     return pd.concat([desk, tot[["date", "desk"] + cols]], ignore_index=True)
@@ -49,9 +53,18 @@ def main(as_of: str | None = None, regenerate_book: bool = False) -> dict:
     res = eng.run()
     as_of_d = dates[-1]
 
-    print("4/8 backtesting + PLA", flush=True)
+    print("4/8 APL, backtesting + PLA", flush=True)
+    ntp = new_trade_pnl(blotter, insts, book.inst_index, eng.unit_eod, md.levels)
+    nl = ntp.groupby(["date", "desk", "instrument_id"], as_index=False)[["new_trade_pnl", "fees"]].sum()
+    pl = res.pnl_lines.merge(nl, on=["date", "desk", "instrument_id"], how="outer")
+    pl[["new_trade_pnl", "fees"]] = pl[["new_trade_pnl", "fees"]].fillna(0.0)
+    num = ["quantity", "hpl", "rtpl", "theta", "ex_rates", "ex_credit", "ex_fx", "ex_equity", "ex_vol",
+           "ex_commodity", "unexplained"]
+    pl[num] = pl[num].fillna(0.0)                    # new lines that had no prior-day position
+    pl["apl"] = pl["hpl"] + pl["new_trade_pnl"]
+    res.pnl_lines = pl.sort_values(["date", "desk", "instrument_id"]).reset_index(drop=True)
     dpnl = _desk_pnl(res.pnl_lines)
-    bt = backtest_frame(dpnl[["date", "desk", "hpl", "rtpl"]], res.risk_daily)
+    bt = backtest_frame(dpnl[["date", "desk", "hpl", "rtpl", "apl"]], res.risk_daily)
     bt_sum = backtest_summary(bt)
     pla = pla_summary(dpnl[["date", "desk", "hpl", "rtpl"]])
 
@@ -77,7 +90,31 @@ def main(as_of: str | None = None, regenerate_book: bool = False) -> dict:
     line_sens = pd.DataFrame(line_sens_rows)
     line_mv = pd.DataFrame(line_mv_rows)
     sa_sens = sa_sensitivities(line_sens, instruments, line_mv, as_of_d)
+    opt_rows = []
+    for k, (desk, iid) in enumerate(book.lines.itertuples(index=False)):
+        inst = insts[iid]
+        if inst.instrument_type != "eq_option" or q[k] == 0:
+            continue
+        i = book.inst_index[iid]
+        und = inst.params["underlying"]
+
+        def px(S, inst=inst, und=und):
+            lv = {f: np.array([base[f]]) for f in C.FACTOR_NAMES}
+            lv[und] = np.array([S])
+            return float(price(inst, lv, as_of_d)[0])
+
+        opt_rows += sa_option_rows(desk, und, int(inst.params["equity_bucket"]), q[k], px, float(base[und]),
+                                   float(base[inst.params["vol_factor"]]),
+                                   unit_sens[i, C.FACTOR_NAMES.index(inst.params["vol_factor"])] * q[k],
+                                   unit_sens[i, C.FACTOR_NAMES.index(und)] * q[k])
+    sa_sens = pd.concat([sa_sens, pd.DataFrame(opt_rows)], ignore_index=True)
     sa_cap = sa_capital(sa_sens, SCOPES)
+    # NMRF: eligibility test on every factor + issuer basis, stressed add-on for failures
+    rfet_tbl = identify(md, blotter, instruments, as_of_d)
+    sw0 = res.stress_window
+    S10_stress = eng.S10.loc[sw0["start"]:sw0["end"]]
+    ises, ses_nmrf = nmrf_ses(rfet_tbl, line_sens, S10_stress)
+    ses_nmrf = ses_nmrf.set_index("desk")["ses_nmrf"]
     # IMA proxy: m_c x max(SES_t, avg60 SES) per desk; eligibility from backtest + PLA
     ses = res.ses_daily
     ses_last = ses[ses.date == as_of_d].set_index("desk")
@@ -87,12 +124,14 @@ def main(as_of: str | None = None, regenerate_book: bool = False) -> dict:
     cap_rows = []
     for desk in SCOPES:
         mc = float(bts.loc[desk, "multiplier_mc"])
-        ima = max(float(ses_last.loc[desk, "stressed_es"]), mc * float(ses_avg[desk]))
+        nm = float(ses_nmrf.get(desk, 0.0))
+        ima = max(float(ses_last.loc[desk, "stressed_es"]), mc * float(ses_avg[desk])) + nm
         bt_ok = bool(bts.loc[desk, "frtb_desk_backtest_pass"])
         pla_z = plas.loc[desk, "pla_zone"]
         eligible = bt_ok and pla_z != "RED"
         cap_rows.append(dict(scope=desk, as_of=as_of_d, stressed_es=float(ses_last.loc[desk, "stressed_es"]),
-                             stressed_es_avg60=float(ses_avg[desk]), multiplier_mc=mc, ima_capital_proxy=ima,
+                             stressed_es_avg60=float(ses_avg[desk]), multiplier_mc=mc, ses_nmrf=nm,
+                             ima_capital_proxy=ima,
                              sa_capital=float(sa_bind[desk]), backtest_pass=bt_ok, pla_zone=pla_z,
                              ima_eligible=eligible if desk != "TOTAL" else None,
                              capital_used=(ima if eligible else float(sa_bind[desk])) if desk != "TOTAL" else None,
@@ -133,7 +172,7 @@ def main(as_of: str | None = None, regenerate_book: bool = False) -> dict:
 
     tables = {
         "run_meta": run_meta, "dim_desk": desks, "dim_factor": factors, "instruments": instruments,
-        "trades": blotter, "positions_asof": line_mv, "market_levels": dq, "proxy_fits": proxy_fits,
+        "trades": blotter, "positions_asof": line_mv, "new_trades": ntp, "rfet": rfet_tbl, "nmrf_ises": ises, "market_levels": dq, "proxy_fits": proxy_fits,
         "pnl_lines": res.pnl_lines, "risk_daily": res.risk_daily, "sens_daily": res.sens_daily,
         "ses_daily": res.ses_daily, "backtest_daily": bt, "backtest_summary": bt_sum, "pla_metrics": pla,
         "stress_results": stress, "stress_shocks": stress_shocks, "reverse_stress": rev,

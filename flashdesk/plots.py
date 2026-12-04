@@ -111,10 +111,32 @@ def capital(con):
     plt.close(fig)
 
 
+def var_models(con):
+    bt = _q(con, "select * from engine.backtest_daily")
+    summ = _q(con, "select * from engine.backtest_summary").set_index("desk")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=False)
+    for ax, desk in zip(axes, ["COMMODITIES", "CREDIT"]):
+        g = bt[bt.desk == desk].sort_values("date").tail(250)
+        ax.bar(g.date, g.hpl / 1e6, width=1.0, color="#c9c9c9", label="Daily HPL")
+        ax.plot(g.date, -g.var99_prev / 1e6, color=INK, lw=1.5, label="−VaR 99% HS (500d)")
+        ax.plot(g.date, -g.var99_fhs_prev / 1e6, color=BLUE, lw=1.5, label="−VaR 99% filtered HS")
+        s = summ.loc[desk]
+        ax.set_title(f"{desk}: HS {int(s.exceptions_99)} exc ({s.zone}) vs FHS {int(s.exceptions_99_fhs)} ({s.zone_fhs})",
+                     loc="left")
+        ax.set_ylabel("$m")
+        ax.tick_params(axis="x", labelrotation=30)
+    axes[0].legend(frameon=False, fontsize=8, loc="lower left")
+    fig.suptitle("Filtered HS fixes a vol-regime problem (commodities) but not a missing-risk-factor problem (credit)",
+                 x=0.01, ha="left", color=INK, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "var_models.png")
+    plt.close(fig)
+
+
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(WAREHOUSE), read_only=True)
-    for f in (backtest, pla, stress, capital):
+    for f in (backtest, pla, stress, capital, var_models):
         f(con)
     con.close()
     print("figures written to", FIGURES)

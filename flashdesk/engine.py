@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from .book import Book
-from .config import (BACKTEST_DAYS, BUMP, CAPITAL_AVG_DAYS, DESKS, ES_LOOKBACK, FACTOR_BY_NAME,
+from .config import (BACKTEST_DAYS, BUMP, CAPITAL_AVG_DAYS, DESKS, ES_LOOKBACK, EWMA_LAMBDA, FACTOR_BY_NAME,
                      FACTOR_NAMES, HYG_DURATION, LH_BUCKETS, RISK_MODEL_SHORT_END_PROXY,
                      STRESS_SEARCH, VAR_LOOKBACK)
 from .market import MarketData, apply_shocks, shocks
@@ -71,6 +71,33 @@ class Engine:
         self.S10_np = self.S10.to_numpy()
         self.moves = self._moves_sens_units()
         self.proxied = md.is_proxy.reindex(self.L.index)
+        self._ewma()
+        self.unit_eod: dict[pd.Timestamp, np.ndarray] = {}
+
+    # ---------------------------------------------------------------------------------
+    def _ewma(self, lam: float = EWMA_LAMBDA, seed: int = 250) -> None:
+        """Per-factor EWMA vol of 1-day shocks (for FHS) and EWMA covariance of moves in
+        sensitivity units (for EWMA parametric VaR), both RiskMetrics-style recursions.
+
+        sig_pred[t] = vol forecast for day t made at t-1 (used to de-volatilise shock t)
+        sig_next[t] = vol forecast for day t+1 made at t (used to re-volatilise scenarios)."""
+        S = np.nan_to_num(self.S1_np)
+        v = np.var(S[:seed], axis=0)
+        pred = np.empty_like(S)
+        for t in range(len(S)):
+            pred[t] = v
+            v = lam * v + (1 - lam) * S[t] ** 2
+        floor = 1e-12
+        self.sig_pred = np.sqrt(np.maximum(pred, floor))
+        self.sig_next = np.sqrt(np.maximum(lam * pred + (1 - lam) * S ** 2, floor))
+        M = np.nan_to_num(self.moves.to_numpy())
+        C = np.cov(M[:seed], rowvar=False)
+        want = set(self.dates)
+        self.cov_ewma: dict[pd.Timestamp, np.ndarray] = {}
+        for t, d in enumerate(self.moves.index):
+            C = lam * C + (1 - lam) * np.outer(M[t], M[t])
+            if d in want:
+                self.cov_ewma[d] = C.copy()
 
     # ---------------------------------------------------------------------------------
     def _moves_sens_units(self) -> pd.DataFrame:
@@ -122,6 +149,7 @@ class Engine:
         for t_idx, d in enumerate(dates):
             base = L.loc[d]
             V = self.unit_values(self._lv(base), d)[0]                 # (I,)
+            self.unit_eod[d] = V
             sens = self.unit_sens(base, d)                              # (I, F)
 
             # ---------------- P&L for day d (positions at EOD of previous date) -------
@@ -158,6 +186,12 @@ class Engine:
             S_rm = to_risk_model(S_hist)
             unit_pnl = self.unit_values(self._lv(base, S_rm), d) - V[None, :]
             scen = self.scope_pnl(unit_pnl, t_idx)
+            # filtered HS: de-volatilise each historical shock by its own EWMA vol, re-scale
+            # to today's EWMA vol, then map into the risk model
+            lo = max(0, loc - VAR_LOOKBACK + 1)
+            S_fhs = S_hist / self.sig_pred[lo:loc + 1] * self.sig_next[loc][None, :]
+            unit_fhs = self.unit_values(self._lv(base, to_risk_model(S_fhs)), d) - V[None, :]
+            scen_fhs = self.scope_pnl(unit_fhs, t_idx)
 
             # parametric (delta-normal, FO sensitivities, same lookback)
             M = self.moves.iloc[max(0, loc - VAR_LOOKBACK + 1): loc + 1].to_numpy()
@@ -178,6 +212,10 @@ class Engine:
                                       var99_hs=hs_var(p, 0.99), es975_1d_hs=hs_es(p, 0.975),
                                       var95_param=parametric_var(s_vec, cov, 0.95),
                                       var99_param=parametric_var(s_vec, cov, 0.99),
+                                      var95_fhs=hs_var(scen_fhs[scope], 0.95),
+                                      var975_fhs=hs_var(scen_fhs[scope], 0.975),
+                                      var99_fhs=hs_var(scen_fhs[scope], 0.99),
+                                      var99_ewma=parametric_var(s_vec, self.cov_ewma[d], 0.99),
                                       es975_10d_lh=es_lh[scope]))
                 for j, f in enumerate(FACTOR_NAMES):
                     if s_vec[j] != 0:

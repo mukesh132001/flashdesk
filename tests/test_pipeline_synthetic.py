@@ -62,3 +62,17 @@ def test_var_ordering(warehouse):
 def test_note_validated(warehouse):
     meta = warehouse.execute("select note_source from engine.run_meta").fetchone()[0]
     assert meta.startswith("template") or meta == "llm"
+
+
+def test_apl_equals_hpl_plus_new_trade_pnl(warehouse):
+    gap = warehouse.execute("select max(abs(apl - hpl - new_trade_pnl)) from engine.pnl_lines").fetchone()[0]
+    assert gap < 1e-6
+    costs = warehouse.execute("select sum(new_trade_pnl) from engine.new_trades").fetchone()[0]
+    assert costs < 0                                     # paying bid/offer and fees costs money
+
+
+def test_fhs_and_ewma_columns_and_nmrf(warehouse):
+    r = warehouse.execute("select min(var99_fhs), min(var99_ewma) from engine.risk_daily").fetchone()
+    assert r[0] > 0 and r[1] > 0
+    nm = warehouse.execute("select count(*) from engine.rfet where factor_type = 'issuer_basis' and not modellable").fetchone()[0]
+    assert nm == 5

@@ -28,7 +28,7 @@ _Fictional positions, real market data. Educational FRTB simplifications._
 
 ## Stress and capital
 - Worst stress: COVID crash (19-Feb-2020 to 23-Mar-2020) at -$30.70m for the book.
-- Stressed ES (reduced-set, 2008 window) $29.01m; simplified SA capital $81.00m, RWA $1,012.47m.
+- Stressed ES (reduced-set, 2008 window) $29.01m; simplified SA capital $84.01m, RWA $1,050.11m.
 - Reverse stress: the book's $25.00m stress-loss limit is hit by a 5.8-sigma 10-day move led by BRENT -41% and SPY -5%.
 
 ## Emerging-risk radar

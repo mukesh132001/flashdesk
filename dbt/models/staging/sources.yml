@@ -31,3 +31,6 @@ sources:
       - name: inventory_aging
       - name: vol_regime
       - name: concentration
+      - name: new_trades
+      - name: rfet
+      - name: nmrf_ises

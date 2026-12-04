@@ -1,9 +1,10 @@
 """Simplified FRTB standardised approach: sensitivities-based method, DELTA ONLY.
 
 Educational simplification of MAR21 (Basel). Included: GIRR, CSR (non-securitisation),
-equity, commodity and FX delta; within-bucket and across-bucket aggregation; the three
-correlation scenarios (medium / high / low). Omitted: vega, curvature, default risk charge,
-residual risk add-on. Risk weights and correlations follow MAR21 where noted; a few
+equity, commodity and FX delta; equity vega and equity curvature for the SPY option; within-
+and across-bucket aggregation; the three correlation scenarios (medium / high / low).
+Omitted: default risk charge, residual risk add-on, vega/curvature for other risk classes
+(no other position has optionality). Risk weights and correlations follow MAR21 where noted; a few
 cross-bucket correlations are simplified (see `_csr_gamma`).
 
 Sensitivity convention (MAR21.8): s_k = (V(x + 1bp) - V(x)) / 0.0001 for rates/spreads and
@@ -23,6 +24,8 @@ CSR_RW = {1: 0.5, 2: 1.0, 3: 5.0, 4: 3.0, 5: 3.0, 6: 2.0, 7: 1.5, 8: 2.5, 9: 2.0
 EQ_RW = {1: 55, 2: 60, 3: 45, 4: 55, 5: 30, 6: 35, 7: 40, 8: 50, 9: 70, 10: 50, 11: 70, 12: 15, 13: 25}
 COM_RW = {1: 30, 2: 35, 3: 60, 4: 80, 5: 40, 6: 45, 7: 20, 8: 35, 9: 25, 10: 35, 11: 50}
 COM_RHO = {1: 0.55, 2: 0.95, 3: 0.40, 4: 0.80, 5: 0.60, 6: 0.65, 7: 0.55, 8: 0.45, 9: 0.15, 10: 0.40, 11: 0.15}
+EQ_VEGA_RW = 77.78          # large-cap / index equity vega: min(55% x sqrt(20/10), 100%), MAR21.92
+EQ_CURV_RW = {12: 15.0, 13: 25.0}   # curvature shock = delta RW (index buckets)
 FX_RW = 15.0 / SQRT2          # specified currency pairs (EUR, JPY, GBP vs USD), MAR21.88
 CSR_TENORS = [0.5, 1, 3, 5, 10]
 NODE_TENOR = dict(zip(UST_NODES, UST_TENORS))
@@ -148,10 +151,33 @@ def _bucket_k(ws: np.ndarray, keys: list, rho_fn, scenario: str) -> float:
     return float(np.sqrt(max(ws @ R @ ws, 0.0)))
 
 
+def sa_option_rows(desk: str, name: str, bucket: int, qty: float, price_fn, S: float, vix: float,
+                   vega_per_pt: float, delta_1pct: float) -> list[dict]:
+    """Equity vega and curvature rows for one option line (MAR21.25-27, MAR21.5).
+
+    vega:      s = (dV/dsigma) x sigma = vega_per_vol_pt x 100 x (VIX/100), WS = RW_vega x s
+    curvature: CVR = -min(V(S(1+RW)) - V(S) - RW x s_delta, V(S(1-RW)) - V(S) + RW x s_delta)
+               with s_delta = delta per 100% move and RW the delta risk weight (15% index)."""
+    s_vega = vega_per_pt * vix
+    rw = EQ_CURV_RW.get(bucket, 25.0) / 100
+    s_delta = delta_1pct * 100
+    v0, vu, vd = (qty * price_fn(S * k) for k in (1.0, 1 + rw, 1 - rw))
+    cvr = -min(vu - v0 - rw * s_delta, vd - v0 + rw * s_delta)
+    return [dict(desk=desk, risk_class="EQUITY_VEGA", bucket=str(bucket), name=name, tenor=None,
+                 sensitivity=s_vega, risk_weight=EQ_VEGA_RW, weighted_sensitivity=EQ_VEGA_RW / 100 * s_vega),
+            dict(desk=desk, risk_class="EQUITY_CURV", bucket=str(bucket), name=name, tenor=None,
+                 sensitivity=cvr, risk_weight=rw * 100, weighted_sensitivity=cvr)]
+
+
 def risk_class_charge(df: pd.DataFrame, rc: str, scenario: str) -> float:
     d = df[df.risk_class == rc]
     if d.empty:
         return 0.0
+    if rc == "EQUITY_CURV":
+        # per bucket: K_b = max(sum CVR, 0) for a single underlying; buckets add in quadrature
+        # (only bucket 12 is populated here, so cross-bucket gamma^2 terms vanish)
+        kb = d.groupby("bucket")["weighted_sensitivity"].sum().clip(lower=0)
+        return float(np.sqrt((kb ** 2).sum()))
     g = d.groupby(["bucket", "name", "tenor"], dropna=False, as_index=False)["weighted_sensitivity"].sum()
     K, S, buckets = [], [], []
     for b, gb in g.groupby("bucket"):
@@ -161,7 +187,7 @@ def risk_class_charge(df: pd.DataFrame, rc: str, scenario: str) -> float:
             fn = _girr_rho
         elif rc == "CSR":
             fn = _csr_rho
-        elif rc == "EQUITY":
+        elif rc in ("EQUITY", "EQUITY_VEGA"):
             fn = lambda a, c, b=b: _eq_rho(b)                         # noqa: E731
         elif rc == "COMMODITY":
             fn = lambda a, c, b=b: COM_RHO[int(b)]                     # noqa: E731
@@ -177,7 +203,7 @@ def risk_class_charge(df: pd.DataFrame, rc: str, scenario: str) -> float:
     def gamma(b1, b2):
         if rc == "CSR":
             return _csr_gamma(b1, b2)
-        if rc == "EQUITY":
+        if rc in ("EQUITY", "EQUITY_VEGA"):
             return _eq_gamma(b1, b2)
         if rc == "COMMODITY":
             return 0.0 if 11 in (int(b1), int(b2)) else 0.20
@@ -205,7 +231,8 @@ def sa_capital(sa_sens: pd.DataFrame, scopes: list[str]) -> pd.DataFrame:
         d = sa_sens if scope == "TOTAL" else sa_sens[sa_sens.desk == scope]
         per_scen = {}
         for scen in ("medium", "high", "low"):
-            charges = {rc: risk_class_charge(d, rc, scen) for rc in ("GIRR", "CSR", "EQUITY", "COMMODITY", "FX")}
+            charges = {rc: risk_class_charge(d, rc, scen)
+                       for rc in ("GIRR", "CSR", "EQUITY", "COMMODITY", "FX", "EQUITY_VEGA", "EQUITY_CURV")}
             per_scen[scen] = charges
         binding = max(per_scen, key=lambda s: sum(per_scen[s].values()))
         for scen, charges in per_scen.items():

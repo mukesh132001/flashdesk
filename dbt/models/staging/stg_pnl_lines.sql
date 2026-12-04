@@ -8,5 +8,7 @@ select
     rtpl,
     theta,
     ex_rates, ex_credit, ex_fx, ex_equity, ex_vol, ex_commodity,
-    unexplained
+    unexplained,
+    new_trade_pnl,
+    apl
 from {{ source('engine', 'pnl_lines') }}
