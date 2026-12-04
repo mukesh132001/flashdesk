@@ -56,7 +56,9 @@ jobs:
         run: |
           git config user.name "flashdesk-bot"
           git config user.email "flashdesk-bot@users.noreply.github.com"
-          git add data/raw data/reference exports reports || true
+          for p in data/raw data/reference exports reports; do
+            if [ -e "$p" ]; then git add "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
