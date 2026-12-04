@@ -155,10 +155,10 @@ def reverse_stress(eng: Engine, sens_asof: pd.DataFrame, loss_limits: dict[str, 
             k = hi
         else:
             k = np.nan
+        k10 = k / np.sqrt(10) if breachable else np.nan
         summary.append(dict(desk=scope, loss_limit=limit, breachable_within_k_max=breachable, k_sigma_1d=k,
-                            k_sigma_10d=k / np.sqrt(10) if breachable else np.nan,
-                            linear_k=limit / sig, prob_1d_normal=norm.sf(k) if breachable else np.nan,
-                            one_in_n_days=1 / norm.sf(k) if breachable else np.nan))
+                            k_sigma_10d=k10, linear_k_1d=limit / sig,
+                            prob_10d_normal=norm.sf(k10) if breachable else np.nan))
         if breachable:
             sh = shock_for(k)
             contrib = s * k * x_unit

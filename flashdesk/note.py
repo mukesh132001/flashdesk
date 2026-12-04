@@ -58,6 +58,7 @@ def template_note(f: dict) -> str:
           "", "## Stress and capital",
           f"- Worst stress: {f['worst_stress']['label']} at {m(f['worst_stress']['pnl'])} for the book.",
           f"- Stressed ES (reduced-set, 2008 window) {mu(f['stressed_es_total'])}; simplified SA capital {mu(f['sa_capital_total'])}, RWA {mu(f['rwa_total'])}.",
+          f"- Reverse stress: the book's {mu(f['reverse_total']['limit'])} stress-loss limit is hit by a {f['reverse_total']['k10']:.1f}-sigma 10-day move led by {f['reverse_total']['lead']}.",
           "", "## Emerging-risk radar"]
     if f["radar"]:
         for r in f["radar"]:
@@ -65,7 +66,8 @@ def template_note(f: dict) -> str:
     else:
         L.append("- No volatility regime flags.")
     for c in f["concentration"]:
-        L.append(f"- Concentration: {c['factor']} drives {c['share_pct']:.0f}% of {c['desk']} risk.")
+        L.append(f"- Concentration: {c['factor']} contributes {c['share_pct']:.0f}% of {c['desk']} parametric risk"
+                 + (" (other factors partly offset)." if c['share_pct'] > 100 else "."))
     if f["stale_factors"]:
         L += ["", "## Data quality", "- Stale / spliced inputs on the as-of date: " + ", ".join(f["stale_factors"]) + "."]
     return "\n".join(L) + "\n"

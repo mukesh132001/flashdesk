@@ -15,6 +15,7 @@ FACTS = {
     "stressed_es_total": 20_000_000.0, "sa_capital_total": 30_000_000.0, "rwa_total": 375_000_000.0,
     "radar": [{"factor": "VIX", "z_score": 2.31, "regime_flag": "ELEVATED"}], "concentration": [],
     "stale_factors": ["EURUSD"],
+    "reverse_total": {"limit": 25_000_000.0, "k10": 5.82, "lead": "BRENT -41% and SPY -5%"},
 }
 
 

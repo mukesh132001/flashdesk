@@ -1,0 +1,7 @@
+desk,desk_name,sort_order
+RATES,Rates (UST cash),0
+CREDIT,Credit (IG/HY vs HYG basis),1
+FX,FX (G3 spot & forwards),2
+EQUITIES,"Equities (index, sectors, SPY puts)",3
+COMMODITIES,"Commodities (gold, crude)",4
+TOTAL,Total book,99

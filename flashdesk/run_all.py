@@ -110,7 +110,7 @@ def main(as_of: str | None = None, regenerate_book: bool = False) -> dict:
     conc = concentration(sens_asof, eng.moves, as_of_d)
 
     print("8/8 morning note + warehouse load", flush=True)
-    facts = make_facts(md, dpnl, res, bt_sum, pla, stress, capital, usage, regime, conc, as_of_d)
+    facts = make_facts(md, dpnl, res, bt_sum, pla, stress, capital, usage, regime, conc, as_of_d, rev, rev_moves)
     note, note_report = build_note(facts)
     C.REPORTS.mkdir(parents=True, exist_ok=True)
     (C.REPORTS / "morning_note.md").write_text(note)
@@ -161,7 +161,7 @@ def write_warehouse(tables: dict[str, pd.DataFrame]) -> None:
     con.close()
 
 
-def make_facts(md, dpnl, res, bt_sum, pla, stress, capital, usage, regime, conc, as_of_d) -> dict:
+def make_facts(md, dpnl, res, bt_sum, pla, stress, capital, usage, regime, conc, as_of_d, rev, rev_moves) -> dict:
     last = dpnl[dpnl.date == as_of_d].set_index("desk")
     mtd = dpnl[(dpnl.date.dt.to_period("M") == as_of_d.to_period("M"))].groupby("desk")["hpl"].sum()
     risk = res.risk_daily[res.risk_daily.date == as_of_d].set_index("desk")
@@ -204,7 +204,16 @@ def make_facts(md, dpnl, res, bt_sum, pla, stress, capital, usage, regime, conc,
         "concentration": [{"desk": r.desk, "factor": r.factor, "share_pct": float(r.risk_share * 100)}
                           for r in conc[conc.concentration_flag & (conc.desk != "TOTAL")].itertuples(index=False)],
         "stale_factors": stale,
+        "reverse_total": _reverse_fact(rev, rev_moves),
     }
+
+
+def _reverse_fact(rev: pd.DataFrame, moves: pd.DataFrame) -> dict:
+    r = rev.set_index("desk").loc["TOTAL"]
+    mv = moves[moves.desk == "TOTAL"].reindex(moves[moves.desk == "TOTAL"].linear_pnl_contribution.abs()
+                                               .sort_values(ascending=False).index).head(2)
+    lead = " and ".join(f"{m.factor} {m.move_natural:+.0f}{'bp' if m.unit == 'bp' else '%'}" for m in mv.itertuples())
+    return {"limit": float(r.loss_limit), "k10": round(float(r.k_sigma_10d), 2), "lead": lead}
 
 
 if __name__ == "__main__":

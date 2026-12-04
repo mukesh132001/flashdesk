@@ -85,7 +85,7 @@ TARGETS: dict[str, list[tuple[str, float, str]]] = {
               ("UST_2035_11", 150e6, "qty"), ("UST_2055_11", -40e6, "qty")],
     "CREDIT": [("NWU_2030", 60e6, "qty"), ("APX_2035", 40e6, "qty"), ("GRN_2031", 70e6, "qty"),
                ("HBR_2030", 50e6, "qty"), ("SKY_2032", 40e6, "qty"), ("HYG", -140e6, "usd"),
-               ("UST_2035_11", -60e6, "qty")],
+               ("UST_2035_11", -100e6, "qty")],
     "FX": [("EUR_SPOT", 60e6, "qty"), ("JPY_SPOT", -9e9, "qty"),
            ("EUR_FWD_2027_03", -25e6, "qty"), ("GBP_FWD_2027_06", -40e6, "qty")],
     "EQUITIES": [("XLK", 30e6, "usd"), ("XLF", 25e6, "usd"), ("XLE", 15e6, "usd"), ("XLV", 20e6, "usd"),

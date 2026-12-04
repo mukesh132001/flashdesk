@@ -12,12 +12,12 @@ from .var import component_var
 # Units: var99 $ (1-day 99% HS VaR); dv01/cs01 $ per bp; deltas $ per 1% move; vega $ per vol pt;
 # stress_loss $ (used by the reverse stress test).
 LIMITS: dict[str, dict[str, float]] = {
-    "RATES": {"var99": 2_500_000, "dv01": 75_000, "stress_loss": 15_000_000},
-    "CREDIT": {"var99": 1_500_000, "dv01": 40_000, "cs01": 100_000, "stress_loss": 10_000_000},
-    "FX": {"var99": 2_000_000, "fx_delta_gross": 2_000_000, "stress_loss": 12_000_000},
-    "EQUITIES": {"var99": 2_000_000, "eq_delta_net": 600_000, "vega": 300_000, "stress_loss": 15_000_000},
-    "COMMODITIES": {"var99": 1_500_000, "cmdty_delta_gross": 600_000, "stress_loss": 10_000_000},
-    "TOTAL": {"var99": 5_000_000, "stress_loss": 40_000_000},
+    "RATES": {"var99": 1_500_000, "dv01": 75_000, "stress_loss": 8_000_000},
+    "CREDIT": {"var99": 1_000_000, "dv01": 60_000, "cs01": 100_000, "stress_loss": 5_000_000},
+    "FX": {"var99": 2_000_000, "fx_delta_gross": 2_500_000, "stress_loss": 6_000_000},
+    "EQUITIES": {"var99": 2_500_000, "eq_delta_net": 600_000, "vega": 300_000, "stress_loss": 12_000_000},
+    "COMMODITIES": {"var99": 3_000_000, "cmdty_delta_gross": 1_000_000, "stress_loss": 12_000_000},
+    "TOTAL": {"var99": 5_000_000, "stress_loss": 25_000_000},
 }
 METRIC_LABEL = {"var99": "1d 99% VaR (HS)", "dv01": "Net DV01 ($/bp)", "cs01": "Net CS01 ($/bp, incl. HYG look-through)",
                 "fx_delta_gross": "Gross FX delta ($/1%)", "eq_delta_net": "Net equity delta ($/1%)",

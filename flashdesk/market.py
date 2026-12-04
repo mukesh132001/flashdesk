@@ -8,9 +8,9 @@ Data-quality decisions (all flagged per cell, surfaced in fct_data_quality):
   tail is chain-linked to Yahoo FX / crude futures returns  -> source = 'yahoo_splice'.
 * Remaining gaps (bond-market holidays, late prints) are carried forward for at most
   MAX_FFILL_DAYS business days -> is_stale = True.
-* FRED only serves ~3 years of ICE BofA OAS history. Older history is backfilled with a
-  regression on long-history proxies (IG: Moody's Baa-10Y spread; HY: HYG return and
-  UST 5Y change) -> source = 'proxy', is_proxy = True. Proxied factors are excluded from the
+* FRED only serves ~3 years of ICE BofA OAS history. Older history is backfilled with
+  daily-change regressions on long-history drivers (IG: Moody's Baa-10Y spread, HYG price
+  ex-distributions, UST 5Y; HY: Baa-10Y spread and VIX) -> source = 'proxy', is_proxy = True. Proxied factors are excluded from the
   stressed-ES reduced set (FRTB MAR33.5-style).
 """
 from __future__ import annotations
@@ -46,19 +46,23 @@ class MarketData:
         return out
 
 
-def load_raw(raw_dir=DATA_RAW) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_raw(raw_dir=DATA_RAW, with_close: bool = False):
     fred = pd.read_csv(raw_dir / "fred.csv", parse_dates=["date"])
     yahoo = pd.read_csv(raw_dir / "yahoo.csv", parse_dates=["date"])
     fred_w = fred.pivot_table(index="date", columns="series_id", values="value", aggfunc="last")
     fred_w = fred_w.rename(columns=FRED_SERIES)
     yh_w = yahoo.pivot_table(index="date", columns="ticker", values="adj_close", aggfunc="last")
     yh_w = yh_w.rename(columns=YAHOO_TICKERS)
-    return fred_w.sort_index(), yh_w.sort_index()
+    if not with_close:
+        return fred_w.sort_index(), yh_w.sort_index()
+    yh_c = yahoo.pivot_table(index="date", columns="ticker", values="close", aggfunc="last").rename(columns=YAHOO_TICKERS)
+    return fred_w.sort_index(), yh_w.sort_index(), yh_c.sort_index()
 
 
-def _fit_no_intercept(y: pd.Series, X: pd.DataFrame) -> tuple[np.ndarray, float, int]:
+def _fit_with_intercept(y: pd.Series, X: pd.DataFrame) -> tuple[np.ndarray, float, int]:
     df = pd.concat([y, X], axis=1).dropna()
-    yv, Xv = df.iloc[:, 0].to_numpy(), df.iloc[:, 1:].to_numpy()
+    yv = df.iloc[:, 0].to_numpy()
+    Xv = np.column_stack([np.ones(len(df)), df.iloc[:, 1:].to_numpy()])
     beta, *_ = np.linalg.lstsq(Xv, yv, rcond=None)
     resid = yv - Xv @ beta
     r2 = 1 - resid.var() / yv.var() if yv.var() > 0 else float("nan")
@@ -81,7 +85,7 @@ def _backfill(level: pd.Series, pred_change: pd.Series, floor: float) -> pd.Seri
 
 
 def build_market(raw_dir=DATA_RAW, as_of: str | None = None) -> MarketData:
-    fred, yh = load_raw(raw_dir)
+    fred, yh, yh_close = load_raw(raw_dir, with_close=True)
 
     # ---- calendar & as-of -----------------------------------------------------------
     cal = yh["SPY"].dropna().index
@@ -129,37 +133,32 @@ def build_market(raw_dir=DATA_RAW, as_of: str | None = None) -> MarketData:
         source.loc[tail[ok.to_numpy()], fac] = "yahoo_splice"
 
     # ---- proxy backfill of truncated ICE OAS history ------------------------------
+    # Daily-change regressions WITH intercept on drift-free drivers (spreads, VIX, ETF price
+    # ex-distributions), fitted on the ~3y overlap, then integrated backwards from the first
+    # real ICE print. (Adjusted ETF returns embed ~7%/yr carry, which integrates into a
+    # spurious 15-20pt level drift over 16 years - tested and rejected, see MODEL_CARD.md.)
     fits: list[dict] = []
     d = panel.diff()
-    hyg_ret = np.log(panel["HYG"]).diff() * 100          # % log return
-    # IG OAS ~ b * d(Baa-10Y)
-    if panel["IG_OAS"].first_valid_index() > cal[0]:
-        beta, r2, n = _fit_no_intercept(d["IG_OAS"], d[["BAA10Y"]])
-        pred = d["BAA10Y"] * beta[0]
-        first = panel["IG_OAS"].first_valid_index()
-        filled = _backfill(panel["IG_OAS"], pred, floor=0.30)
+    hyg_close = yh_close["HYG"].reindex(cal).ffill(limit=MAX_FFILL_DAYS) if "HYG" in yh_close else None
+    drivers = {
+        "IG_OAS": pd.concat([d["BAA10Y"], np.log(hyg_close).diff().mul(100).rename("HYG_close_ret"),
+                             d["UST_5Y"]], axis=1),
+        "HY_OAS": pd.concat([d["BAA10Y"], d["VIX"]], axis=1),
+    }
+    for target, floor in (("IG_OAS", 0.30), ("HY_OAS", 1.50)):
+        first = panel[target].first_valid_index()
+        if first is None or first <= cal[0]:
+            continue
+        X = drivers[target]
+        beta, r2, n = _fit_with_intercept(d[target].loc[first:].iloc[1:], X)
+        pred = beta[0] + X.fillna(0.0).to_numpy() @ beta[1:]
+        filled = _backfill(panel[target], pd.Series(pred, index=cal), floor=floor)
         mask = panel.index < first
-        panel.loc[mask, "IG_OAS"] = filled[mask]
-        source.loc[mask, "IG_OAS"] = "proxy"
-        fits.append({"target": "IG_OAS", "regressors": "d(BAA10Y)", "betas": [round(float(b), 4) for b in beta],
-                     "r2": round(r2, 3), "n_obs": n, "proxied_until": str(first.date())})
-    # HY OAS ~ b1 * HYG %return + b2 * d(UST_5Y); before HYG exists ~ b * d(Baa-10Y)
-    if panel["HY_OAS"].first_valid_index() > cal[0]:
-        first = panel["HY_OAS"].first_valid_index()
-        b_h, r2_h, n_h = _fit_no_intercept(d["HY_OAS"], pd.concat([hyg_ret.rename("hyg"), d["UST_5Y"]], axis=1))
-        b_b, r2_b, n_b = _fit_no_intercept(d["HY_OAS"], d[["BAA10Y"]])
-        pred = b_h[0] * hyg_ret + b_h[1] * d["UST_5Y"]
-        pred = pred.where(hyg_ret.notna(), d["BAA10Y"] * b_b[0])
-        filled = _backfill(panel["HY_OAS"], pred, floor=1.50)
-        mask = panel.index < first
-        panel.loc[mask, "HY_OAS"] = filled[mask]
-        source.loc[mask, "HY_OAS"] = "proxy"
-        fits.append({"target": "HY_OAS", "regressors": "HYG %logret, d(UST_5Y)",
-                     "betas": [round(float(b), 4) for b in b_h], "r2": round(r2_h, 3), "n_obs": n_h,
-                     "proxied_until": str(first.date())})
-        fits.append({"target": "HY_OAS (pre-HYG)", "regressors": "d(BAA10Y)",
-                     "betas": [round(float(b), 4) for b in b_b], "r2": round(r2_b, 3), "n_obs": n_b,
-                     "proxied_until": str(panel['HYG'].first_valid_index().date())})
+        panel.loc[mask, target] = filled[mask]
+        source.loc[mask, target] = "proxy"
+        fits.append({"target": target, "regressors": "const, " + ", ".join(f"d({c})" if not c.endswith("ret") else c for c in X.columns),
+                     "betas": [round(float(b), 5) for b in beta], "r2_daily_changes": round(r2, 3), "n_obs": n,
+                     "proxied_before": str(first.date())})
 
     # ---- bounded forward fill (stale flags) ---------------------------------------
     stale = panel.isna()

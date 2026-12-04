@@ -1,0 +1,23 @@
+factor,risk_class,shock_type,sens_unit,liquidity_horizon,description
+UST_3M,rates,abs,bp,10,US Treasury 3M CMT yield (%)
+UST_1Y,rates,abs,bp,10,US Treasury 1Y CMT yield (%)
+UST_2Y,rates,abs,bp,10,US Treasury 2Y CMT yield (%)
+UST_5Y,rates,abs,bp,10,US Treasury 5Y CMT yield (%)
+UST_10Y,rates,abs,bp,10,US Treasury 10Y CMT yield (%)
+UST_30Y,rates,abs,bp,10,US Treasury 30Y CMT yield (%)
+IG_OAS,credit,abs,bp,40,ICE BofA US Corporate (IG) OAS (%)
+HY_OAS,credit,abs,bp,60,ICE BofA US High Yield OAS (%)
+HYG,credit,log,pct,60,"iShares HY corporate bond ETF, adj. close"
+EURUSD,fx,log,pct,10,USD per EUR
+USDJPY,fx,log,pct,10,JPY per USD
+GBPUSD,fx,log,pct,10,USD per GBP
+SPY,equity,log,pct,10,"S&P 500 ETF, adj. close"
+QQQ,equity,log,pct,10,"Nasdaq-100 ETF, adj. close"
+XLK,equity,log,pct,10,"Technology sector ETF, adj. close"
+XLF,equity,log,pct,10,"Financials sector ETF, adj. close"
+XLE,equity,log,pct,10,"Energy sector ETF, adj. close"
+XLV,equity,log,pct,10,"Health care sector ETF, adj. close"
+VIX,vol,abs,volpt,20,"CBOE VIX (implied vol for SPY options, flat skew)"
+GLD,commodity,log,pct,20,"Gold ETF, adj. close"
+BRENT,commodity,log,pct,20,Brent spot (USD/bbl)
+WTI,commodity,abs,pct,20,"WTI spot (USD/bbl), absolute $ shocks"

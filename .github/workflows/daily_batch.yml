@@ -47,6 +47,7 @@ jobs:
         run: |
           dbt build --project-dir dbt --profiles-dir dbt
           python -m flashdesk.export_marts
+          python -m flashdesk.plots
 
       - name: Unit + reconciliation tests
         if: ${{ github.event_name == 'schedule' || inputs.mode == 'full' }}
