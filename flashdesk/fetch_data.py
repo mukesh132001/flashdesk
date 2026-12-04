@@ -24,14 +24,17 @@ import requests
 from .config import (DATA_RAW, FRED_REQUIRED, FRED_SERIES, HISTORY_START, YAHOO_REQUIRED,
                      YAHOO_TICKERS)
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) FlashDesk-research/1.0"}
+# FRED's CDN tarpits browser-like user agents from cloud runners but serves plain clients;
+# Yahoo's chart API wants a browser-like one. (Found with .github diagnostics, Dec 2026.)
+FRED_HEADERS = {"User-Agent": "curl/8.5.0", "Accept": "*/*"}
+YAHOO_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}
 
 
-def _get(url: str, params: dict, retries: int = 5) -> requests.Response:
+def _get(url: str, params: dict, headers: dict, retries: int = 5, timeout: int = 30) -> requests.Response:
     last: Exception | None = None
     for attempt in range(retries):
         try:
-            r = requests.get(url, params=params, headers=HEADERS, timeout=60)
+            r = requests.get(url, params=params, headers=headers, timeout=timeout)
             if r.status_code == 429:
                 raise requests.HTTPError("429 rate limited")
             r.raise_for_status()
@@ -45,7 +48,7 @@ def _get(url: str, params: dict, retries: int = 5) -> requests.Response:
 
 
 def fetch_fred(series_id: str, start: str = HISTORY_START) -> pd.DataFrame:
-    r = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", {"id": series_id, "cosd": start})
+    r = _get("https://fred.stlouisfed.org/graph/fredgraph.csv", {"id": series_id, "cosd": start}, FRED_HEADERS)
     df = pd.read_csv(io.StringIO(r.text), na_values=[".", ""])
     df.columns = ["date", "value"]            # header is DATE or observation_date
     df["date"] = pd.to_datetime(df["date"])
@@ -60,7 +63,7 @@ def _fetch_yahoo_direct(ticker: str, start: str) -> pd.DataFrame:
     p2 = int(time.time()) + 86_400
     url = f"https://query2.finance.yahoo.com/v8/finance/chart/{quote(ticker, safe='')}"
     r = _get(url, {"period1": p1, "period2": p2, "interval": "1d",
-                   "events": "div,splits", "includeAdjustedClose": "true"}, retries=3)
+                   "events": "div,splits", "includeAdjustedClose": "true"}, YAHOO_HEADERS, retries=3)
     res = r.json()["chart"]["result"][0]
     tz = res["meta"].get("exchangeTimezoneName", "America/New_York")
     dates = (pd.to_datetime(res["timestamp"], unit="s", utc=True)
