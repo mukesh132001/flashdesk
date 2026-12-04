@@ -10,19 +10,19 @@
     250,
     2008
   ],
-  "total_hpl": 1510601.3412094922,
-  "total_mtd": 948735.8302308614,
+  "total_hpl": 1510601.3412095585,
+  "total_mtd": 948735.8302309684,
   "desk_hpl": {
-    "RATES": -34656.304369688354,
+    "RATES": -34656.30436961303,
     "CREDIT": -21639.29240832341,
-    "FX": 424903.189549755,
+    "FX": 424903.1895497461,
     "EQUITIES": 660670.60453431,
     "COMMODITIES": 481323.1439034388
   },
   "desk_driver": {
     "RATES": {
       "component": "rates",
-      "amount": -101256.68996306788
+      "amount": -101256.68996284183
     },
     "CREDIT": {
       "component": "rates",
@@ -30,7 +30,7 @@
     },
     "FX": {
       "component": "FX",
-      "amount": 426712.63557662786
+      "amount": 426712.6355766291
     },
     "EQUITIES": {
       "component": "equity",
@@ -42,14 +42,14 @@
     }
   },
   "unexplained_flags": [],
-  "total_var99": 3872293.4983322225,
+  "total_var99": 3872296.3440423477,
   "total_var99_limit": 5000000.0,
-  "total_es_lh": 11353300.157509875,
+  "total_es_lh": 11353300.157509929,
   "desk_var99": {
-    "RATES": 886952.8330054793,
+    "RATES": 886952.8330055547,
     "CREDIT": 432250.60855965153,
-    "FX": 930678.612247416,
-    "EQUITIES": 1925620.832260228,
+    "FX": 930678.6122474159,
+    "EQUITIES": 1925615.2944165778,
     "COMMODITIES": 2892841.223200849
   },
   "limit_flags": [
@@ -68,7 +68,7 @@
     {
       "desk": "CREDIT",
       "metric_label": "Net DV01 ($/bp)",
-      "utilization_pct": 84.62349272220534,
+      "utilization_pct": 84.62349272220776,
       "status": "WARNING"
     }
   ],
@@ -127,11 +127,11 @@
   },
   "worst_stress": {
     "label": "COVID crash (19-Feb-2020 to 23-Mar-2020)",
-    "pnl": -30702862.25102653
+    "pnl": -30702813.858249053
   },
-  "stressed_es_total": 29011663.13320923,
-  "sa_capital_total": 84008480.11347304,
-  "rwa_total": 1050106001.418413,
+  "stressed_es_total": 29011675.300029896,
+  "sa_capital_total": 84008480.11348642,
+  "rwa_total": 1050106001.4185803,
   "radar": [
     {
       "factor": "XLK",
@@ -163,7 +163,7 @@
     {
       "desk": "RATES",
       "factor": "UST_2Y",
-      "share_pct": 118.40903328414967
+      "share_pct": 118.40903328407713
     },
     {
       "desk": "FX",
