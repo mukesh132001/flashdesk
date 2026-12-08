@@ -1,28 +1,28 @@
 risk_factor,factor_type,parent_factor,risk_class,observation_source,observations_12m,min_obs_any_90d,modellable,stress_history_proxied,desk,liquidity_horizon,stress_shock_widen_bp,cs01,ises
-UST_3M,market,UST_3M,rates,FRED/Yahoo prints,249,59,true,false,,,,,
-UST_1Y,market,UST_1Y,rates,FRED/Yahoo prints,249,59,true,false,,,,,
-UST_2Y,market,UST_2Y,rates,FRED/Yahoo prints,249,59,true,false,,,,,
-UST_5Y,market,UST_5Y,rates,FRED/Yahoo prints,249,59,true,false,,,,,
-UST_10Y,market,UST_10Y,rates,FRED/Yahoo prints,249,59,true,false,,,,,
-UST_30Y,market,UST_30Y,rates,FRED/Yahoo prints,249,59,true,false,,,,,
-IG_OAS,market,IG_OAS,credit,FRED/Yahoo prints,251,59,true,true,,,,,
-HY_OAS,market,HY_OAS,credit,FRED/Yahoo prints,251,59,true,true,,,,,
-HYG,market,HYG,credit,FRED/Yahoo prints,251,59,true,false,,,,,
-EURUSD,market,EURUSD,fx,FRED/Yahoo prints,249,59,true,false,,,,,
-USDJPY,market,USDJPY,fx,FRED/Yahoo prints,249,59,true,false,,,,,
-GBPUSD,market,GBPUSD,fx,FRED/Yahoo prints,249,59,true,false,,,,,
-SPY,market,SPY,equity,FRED/Yahoo prints,251,59,true,false,,,,,
-QQQ,market,QQQ,equity,FRED/Yahoo prints,251,59,true,false,,,,,
-XLK,market,XLK,equity,FRED/Yahoo prints,251,59,true,false,,,,,
-XLF,market,XLF,equity,FRED/Yahoo prints,251,59,true,false,,,,,
-XLE,market,XLE,equity,FRED/Yahoo prints,251,59,true,false,,,,,
-XLV,market,XLV,equity,FRED/Yahoo prints,251,59,true,false,,,,,
-VIX,market,VIX,vol,FRED/Yahoo prints,251,59,true,false,,,,,
-GLD,market,GLD,commodity,FRED/Yahoo prints,251,59,true,false,,,,,
-BRENT,market,BRENT,commodity,FRED/Yahoo prints,247,58,true,false,,,,,
-WTI,market,WTI,commodity,FRED/Yahoo prints,251,59,true,false,,,,,
-BASIS_NWU_2030,issuer_basis,IG_OAS,credit,own trades in Northwind Utilities 4.80% 15-Jun-2030,3,0,false,true,CREDIT,40,53.593848890371774,-24126.633421272294,1293039.1458130607
-BASIS_APX_2035,issuer_basis,IG_OAS,credit,own trades in Apex Financial 5.20% 01-Mar-2035,2,0,false,true,CREDIT,40,53.593848890371774,-31225.09660376593,1673473.1089694921
-BASIS_GRN_2031,issuer_basis,HY_OAS,credit,own trades in Granite Industrials 7.25% 01-Sep-2031,5,0,false,true,CREDIT,60,240.3499769140269,-28928.660954802865,6953002.99264058
-BASIS_HBR_2030,issuer_basis,HY_OAS,credit,own trades in Harbor Retail 8.00% 15-Apr-2030,3,0,false,true,CREDIT,60,240.3499769140269,-12881.164530617645,3095987.5975597333
-BASIS_SKY_2032,issuer_basis,HY_OAS,credit,own trades in Skyline Telecom 6.75% 15-Jan-2032,3,0,false,true,CREDIT,60,240.3499769140269,-18091.514520159068,4348295.097260014
+UST_3M,market,UST_3M,rates,FRED/Yahoo prints,249,60,true,false,,,,,
+UST_1Y,market,UST_1Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
+UST_2Y,market,UST_2Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
+UST_5Y,market,UST_5Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
+UST_10Y,market,UST_10Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
+UST_30Y,market,UST_30Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
+IG_OAS,market,IG_OAS,credit,FRED/Yahoo prints,251,60,true,true,,,,,
+HY_OAS,market,HY_OAS,credit,FRED/Yahoo prints,251,60,true,true,,,,,
+HYG,market,HYG,credit,FRED/Yahoo prints,251,60,true,false,,,,,
+EURUSD,market,EURUSD,fx,FRED/Yahoo prints,249,60,true,false,,,,,
+USDJPY,market,USDJPY,fx,FRED/Yahoo prints,249,60,true,false,,,,,
+GBPUSD,market,GBPUSD,fx,FRED/Yahoo prints,249,60,true,false,,,,,
+SPY,market,SPY,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+QQQ,market,QQQ,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLK,market,XLK,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLF,market,XLF,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLE,market,XLE,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLV,market,XLV,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+VIX,market,VIX,vol,FRED/Yahoo prints,251,60,true,false,,,,,
+GLD,market,GLD,commodity,FRED/Yahoo prints,251,60,true,false,,,,,
+BRENT,market,BRENT,commodity,FRED/Yahoo prints,247,59,true,false,,,,,
+WTI,market,WTI,commodity,FRED/Yahoo prints,251,60,true,false,,,,,
+BASIS_NWU_2030,issuer_basis,IG_OAS,credit,own trades in Northwind Utilities 4.80% 15-Jun-2030,3,0,false,true,CREDIT,40,53.55133857570504,-24063.82415833226,1288649.994929081
+BASIS_APX_2035,issuer_basis,IG_OAS,credit,own trades in Apex Financial 5.20% 01-Mar-2035,2,0,false,true,CREDIT,40,53.55133857570504,-31164.268599693616,1668888.299246406
+BASIS_GRN_2031,issuer_basis,HY_OAS,credit,own trades in Granite Industrials 7.25% 01-Sep-2031,5,0,false,true,CREDIT,60,239.73127510229722,-28798.011815007798,6903784.09282284
+BASIS_HBR_2030,issuer_basis,HY_OAS,credit,own trades in Harbor Retail 8.00% 15-Apr-2030,3,0,false,true,CREDIT,60,239.73127510229722,-12824.236958033673,3074370.6781634176
+BASIS_SKY_2032,issuer_basis,HY_OAS,credit,own trades in Skyline Telecom 6.75% 15-Jan-2032,3,0,false,true,CREDIT,60,239.73127510229722,-18007.99884498175,4317080.52514817
