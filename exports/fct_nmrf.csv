@@ -21,8 +21,8 @@ VIX,market,VIX,vol,FRED/Yahoo prints,251,60,true,false,,,,,
 GLD,market,GLD,commodity,FRED/Yahoo prints,251,60,true,false,,,,,
 BRENT,market,BRENT,commodity,FRED/Yahoo prints,247,59,true,false,,,,,
 WTI,market,WTI,commodity,FRED/Yahoo prints,251,60,true,false,,,,,
-BASIS_NWU_2030,issuer_basis,IG_OAS,credit,own trades in Northwind Utilities 4.80% 15-Jun-2030,3,0,false,true,CREDIT,40,53.55133857570504,-24063.82415833226,1288649.994929081
-BASIS_APX_2035,issuer_basis,IG_OAS,credit,own trades in Apex Financial 5.20% 01-Mar-2035,2,0,false,true,CREDIT,40,53.55133857570504,-31164.268599693616,1668888.299246406
-BASIS_GRN_2031,issuer_basis,HY_OAS,credit,own trades in Granite Industrials 7.25% 01-Sep-2031,5,0,false,true,CREDIT,60,239.73127510229722,-28798.011815007798,6903784.09282284
-BASIS_HBR_2030,issuer_basis,HY_OAS,credit,own trades in Harbor Retail 8.00% 15-Apr-2030,3,0,false,true,CREDIT,60,239.73127510229722,-12824.236958033673,3074370.6781634176
-BASIS_SKY_2032,issuer_basis,HY_OAS,credit,own trades in Skyline Telecom 6.75% 15-Jan-2032,3,0,false,true,CREDIT,60,239.73127510229722,-18007.99884498175,4317080.52514817
+BASIS_NWU_2030,issuer_basis,IG_OAS,credit,own trades in Northwind Utilities 4.80% 15-Jun-2030,3,0,false,true,CREDIT,40,53.6544170956475,-24035.06512899176,1289587.4093519766
+BASIS_APX_2035,issuer_basis,IG_OAS,credit,own trades in Apex Financial 5.20% 01-Mar-2035,2,0,false,true,CREDIT,40,53.6544170956475,-31170.167791686174,1672417.1836364479
+BASIS_GRN_2031,issuer_basis,HY_OAS,credit,own trades in Granite Industrials 7.25% 01-Sep-2031,5,0,false,true,CREDIT,60,239.77936703122677,-28806.222058284504,6907137.69169642
+BASIS_HBR_2030,issuer_basis,HY_OAS,credit,own trades in Harbor Retail 8.00% 15-Apr-2030,3,0,false,true,CREDIT,60,239.77936703122677,-12817.196068968286,3073299.1605323437
+BASIS_SKY_2032,issuer_basis,HY_OAS,credit,own trades in Skyline Telecom 6.75% 15-Jan-2032,3,0,false,true,CREDIT,60,239.77936703122677,-18017.24193530682,4320162.866896345
