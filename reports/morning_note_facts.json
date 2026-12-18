@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "constants": [
     1,
     10,
@@ -10,71 +10,71 @@
     250,
     2008
   ],
-  "total_hpl": -158310.67580272444,
-  "total_mtd": -6635623.2574400455,
+  "total_hpl": 1248989.1320550488,
+  "total_mtd": -5386634.125384997,
   "desk_hpl": {
-    "RATES": 391423.53712714894,
-    "CREDIT": -90906.66860681868,
-    "FX": 140360.72864765456,
-    "EQUITIES": -860818.9314862606,
-    "COMMODITIES": 261630.65851555142
+    "RATES": -1563.0447517776047,
+    "CREDIT": -143940.61051881476,
+    "FX": 160132.011369476,
+    "EQUITIES": 881594.9481959164,
+    "COMMODITIES": 352765.82776024874
   },
   "desk_driver": {
     "RATES": {
       "component": "rates",
-      "amount": 330522.50730962044
+      "amount": -61412.710329956084
     },
     "CREDIT": {
-      "component": "credit",
-      "amount": -407231.3480198947
+      "component": "rates",
+      "amount": -289709.2490510735
     },
     "FX": {
       "component": "FX",
-      "amount": 133877.68752851445
+      "amount": 159057.58796436954
     },
     "EQUITIES": {
       "component": "equity",
-      "amount": -687984.0524050712
+      "amount": 548188.2544955265
     },
     "COMMODITIES": {
       "component": "commodity",
-      "amount": 261630.65851555613
+      "amount": 352765.82776024425
     }
   },
   "unexplained_flags": [],
-  "total_var99": 4234110.8402604135,
+  "total_var99": 4204856.176025003,
   "total_var99_limit": 5000000.0,
-  "total_es_lh": 10150871.94415435,
+  "total_es_lh": 10392688.498643244,
   "desk_var99": {
-    "RATES": 867272.9241585613,
-    "CREDIT": 431112.5849027008,
-    "FX": 929187.3217197801,
-    "EQUITIES": 2423889.6901274743,
-    "COMMODITIES": 2520482.267072922
+    "RATES": 866048.8807795644,
+    "CREDIT": 428172.56359724334,
+    "FX": 929202.5273903875,
+    "EQUITIES": 2367103.1445419234,
+    "COMMODITIES": 2582855.81894657
   },
   "limit_flags": [
     {
       "desk": "COMMODITIES",
       "metric_label": "1d 99% VaR (HS)",
-      "utilization_pct": 84.01607556909741,
+      "utilization_pct": 86.09519396488568,
       "status": "WARNING"
     },
     {
       "desk": "CREDIT",
       "metric_label": "Net DV01 ($/bp)",
-      "utilization_pct": 81.81665240303307,
+      "utilization_pct": 81.77304659297143,
       "status": "WARNING"
     },
     {
       "desk": "EQUITIES",
       "metric_label": "1d 99% VaR (HS)",
-      "utilization_pct": 96.95558760509897,
+      "utilization_pct": 94.68412578167694,
       "status": "WARNING"
     },
     {
       "desk": "TOTAL",
       "metric_label": "1d 99% VaR (HS)",
-      "utilization_pct": 84.68221680520827,
+      "utilization_pct": 84.09712352050006,
       "status": "WARNING"
     }
   ],
@@ -111,8 +111,8 @@
       "zone": "GREEN"
     },
     "CREDIT": {
-      "spearman": 0.5221,
-      "ks": 0.224,
+      "spearman": 0.5185,
+      "ks": 0.228,
       "zone": "RED"
     },
     "EQUITIES": {
@@ -121,7 +121,7 @@
       "zone": "GREEN"
     },
     "FX": {
-      "spearman": 0.9964,
+      "spearman": 0.9963,
       "ks": 0.028,
       "zone": "GREEN"
     },
@@ -133,25 +133,25 @@
   },
   "worst_stress": {
     "label": "COVID crash (19-Feb-2020 to 23-Mar-2020)",
-    "pnl": -26383303.826806773
+    "pnl": -27046531.92734493
   },
-  "stressed_es_total": 28175018.27167848,
-  "sa_capital_total": 83019911.70388938,
-  "rwa_total": 1037748896.2986174,
+  "stressed_es_total": 28374789.69719564,
+  "sa_capital_total": 82973218.48473847,
+  "rwa_total": 1037165231.0592308,
   "radar": [
     {
       "factor": "XLK",
-      "z_score": 2.5,
+      "z_score": 2.6,
       "regime_flag": "ELEVATED"
     },
     {
       "factor": "QQQ",
-      "z_score": 2.28,
+      "z_score": 2.35,
       "regime_flag": "ELEVATED"
     },
     {
       "factor": "USDJPY",
-      "z_score": -1.59,
+      "z_score": -1.63,
       "regime_flag": "COMPRESSED"
     }
   ],
@@ -159,27 +159,29 @@
     {
       "desk": "RATES",
       "factor": "UST_2Y",
-      "share_pct": 112.17343501276986
+      "share_pct": 111.77225419841461
     },
     {
       "desk": "FX",
       "factor": "USDJPY",
-      "share_pct": 94.3342019778151
+      "share_pct": 94.37723166659336
     },
     {
       "desk": "COMMODITIES",
       "factor": "BRENT",
-      "share_pct": 94.93583009164834
+      "share_pct": 97.35680395178804
     }
   ],
   "stale_factors": [
+    "BRENT",
     "EURUSD",
     "GBPUSD",
-    "USDJPY"
+    "USDJPY",
+    "WTI"
   ],
   "reverse_total": {
     "limit": 25000000.0,
-    "k10": 5.8,
-    "lead": "BRENT -33% and SPY -9%"
+    "k10": 5.77,
+    "lead": "BRENT -35% and SPY -9%"
   }
 }
