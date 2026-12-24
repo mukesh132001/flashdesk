@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-22",
   "constants": [
     1,
     10,
@@ -10,65 +10,65 @@
     250,
     2008
   ],
-  "total_hpl": 99434.04386691068,
-  "total_mtd": -2271281.031832834,
+  "total_hpl": 234290.1049287553,
+  "total_mtd": -1750937.847905921,
   "desk_hpl": {
-    "RATES": -47394.17793294805,
-    "CREDIT": 214920.44780424744,
-    "FX": -225298.04796591023,
-    "EQUITIES": 299549.8767502086,
-    "COMMODITIES": -142344.054788687
+    "RATES": 160079.7139475566,
+    "CREDIT": 37171.891700448454,
+    "FX": 207259.47300054354,
+    "EQUITIES": 39920.651028609456,
+    "COMMODITIES": -210141.62474840268
   },
   "desk_driver": {
     "RATES": {
       "component": "rates",
-      "amount": -244314.93383540487
+      "amount": 94170.59769374947
     },
     "CREDIT": {
-      "component": "credit",
-      "amount": 295235.4012335838
+      "component": "carry/theta",
+      "amount": 46585.87921845988
     },
     "FX": {
       "component": "FX",
-      "amount": -226564.6933823567
+      "amount": 202070.7119685007
     },
     "EQUITIES": {
       "component": "equity",
-      "amount": 246249.8554921531
+      "amount": 82277.3051488875
     },
     "COMMODITIES": {
       "component": "commodity",
-      "amount": -142344.05478868762
+      "amount": -210141.62474840455
     }
   },
   "unexplained_flags": [],
-  "total_var99": 3830810.634997164,
+  "total_var99": 3868993.0367627563,
   "total_var99_limit": 5000000.0,
-  "total_es_lh": 10425198.801878665,
+  "total_es_lh": 10689128.32960313,
   "desk_var99": {
-    "RATES": 857256.4103729312,
-    "CREDIT": 429088.5294284622,
-    "FX": 927596.5356598259,
-    "EQUITIES": 1739568.432446476,
-    "COMMODITIES": 2800164.8224887685
+    "RATES": 855870.0876958983,
+    "CREDIT": 428873.8405202309,
+    "FX": 927819.3632154495,
+    "EQUITIES": 1768355.9153454627,
+    "COMMODITIES": 2885223.217744156
   },
   "limit_flags": [
     {
       "desk": "COMMODITIES",
       "metric_label": "Gross commodity delta ($/1%)",
-      "utilization_pct": 81.82320938571415,
+      "utilization_pct": 83.27691883895153,
       "status": "WARNING"
     },
     {
       "desk": "COMMODITIES",
       "metric_label": "1d 99% VaR (HS)",
-      "utilization_pct": 93.33882741629228,
+      "utilization_pct": 96.17410725813853,
       "status": "WARNING"
     },
     {
       "desk": "CREDIT",
       "metric_label": "Net DV01 ($/bp)",
-      "utilization_pct": 82.93320909443082,
+      "utilization_pct": 82.79435416473417,
       "status": "WARNING"
     }
   ],
@@ -105,8 +105,8 @@
       "zone": "GREEN"
     },
     "CREDIT": {
-      "spearman": 0.5215,
-      "ks": 0.22,
+      "spearman": 0.5201,
+      "ks": 0.224,
       "zone": "RED"
     },
     "EQUITIES": {
@@ -127,20 +127,15 @@
   },
   "worst_stress": {
     "label": "COVID crash (19-Feb-2020 to 23-Mar-2020)",
-    "pnl": -28154781.787837144
+    "pnl": -28922937.38774456
   },
-  "stressed_es_total": 27606695.24709606,
-  "sa_capital_total": 82202065.18848781,
-  "rwa_total": 1027525814.8560977,
+  "stressed_es_total": 28049146.310899634,
+  "sa_capital_total": 82311023.60981047,
+  "rwa_total": 1028887795.1226308,
   "radar": [
     {
-      "factor": "XLK",
-      "z_score": 2.23,
-      "regime_flag": "ELEVATED"
-    },
-    {
       "factor": "USDJPY",
-      "z_score": -1.83,
+      "z_score": -1.86,
       "regime_flag": "COMPRESSED"
     }
   ],
@@ -148,29 +143,27 @@
     {
       "desk": "RATES",
       "factor": "UST_2Y",
-      "share_pct": 109.47586371912294
+      "share_pct": 109.04121672534221
     },
     {
       "desk": "FX",
       "factor": "USDJPY",
-      "share_pct": 93.6671264364474
+      "share_pct": 93.60118405331714
     },
     {
       "desk": "COMMODITIES",
       "factor": "BRENT",
-      "share_pct": 100.20721644064193
+      "share_pct": 101.17144625729392
     }
   ],
   "stale_factors": [
-    "BRENT",
     "EURUSD",
     "GBPUSD",
-    "USDJPY",
-    "WTI"
+    "USDJPY"
   ],
   "reverse_total": {
     "limit": 25000000.0,
-    "k10": 6.02,
+    "k10": 5.91,
     "lead": "BRENT -42% and SPY -5%"
   }
 }
