@@ -42,14 +42,14 @@
     }
   },
   "unexplained_flags": [],
-  "total_var99": 3868993.0367627563,
+  "total_var99": 3869008.3972634026,
   "total_var99_limit": 5000000.0,
-  "total_es_lh": 10689128.32960313,
+  "total_es_lh": 10689127.35957738,
   "desk_var99": {
     "RATES": 855870.0876958983,
     "CREDIT": 428873.8405202309,
     "FX": 927819.3632154495,
-    "EQUITIES": 1768355.9153454627,
+    "EQUITIES": 1768355.837904897,
     "COMMODITIES": 2885223.217744156
   },
   "limit_flags": [
@@ -105,8 +105,8 @@
       "zone": "GREEN"
     },
     "CREDIT": {
-      "spearman": 0.5201,
-      "ks": 0.224,
+      "spearman": 0.5203,
+      "ks": 0.22,
       "zone": "RED"
     },
     "EQUITIES": {
@@ -127,9 +127,9 @@
   },
   "worst_stress": {
     "label": "COVID crash (19-Feb-2020 to 23-Mar-2020)",
-    "pnl": -28922937.38774456
+    "pnl": -28922954.212396942
   },
-  "stressed_es_total": 28049146.310899634,
+  "stressed_es_total": 28049159.618180815,
   "sa_capital_total": 82311023.60981047,
   "rwa_total": 1028887795.1226308,
   "radar": [
