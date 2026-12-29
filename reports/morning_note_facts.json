@@ -10,11 +10,11 @@
     250,
     2008
   ],
-  "total_hpl": 587067.7151130388,
-  "total_mtd": -1020851.3248862777,
+  "total_hpl": 587067.7151130246,
+  "total_mtd": -1020851.3248863013,
   "desk_hpl": {
-    "RATES": 58761.19285480397,
-    "CREDIT": -69815.01757017517,
+    "RATES": 58761.19285476951,
+    "CREDIT": -69815.01757015489,
     "FX": 31315.112186633483,
     "EQUITIES": 334489.6362259346,
     "COMMODITIES": 232316.7914158418
@@ -22,11 +22,11 @@
   "desk_driver": {
     "RATES": {
       "component": "carry/theta",
-      "amount": 66001.51287212258
+      "amount": 66001.51287209842
     },
     "CREDIT": {
       "component": "credit",
-      "amount": -213104.6377975566
+      "amount": -213104.63779754663
     },
     "FX": {
       "component": "FX",
@@ -42,14 +42,14 @@
     }
   },
   "unexplained_flags": [],
-  "total_var99": 3602518.6670773453,
+  "total_var99": 3602518.5588605436,
   "total_var99_limit": 5000000.0,
-  "total_es_lh": 10115372.676888298,
+  "total_es_lh": 10115372.525645904,
   "desk_var99": {
-    "RATES": 852599.2959371719,
-    "CREDIT": 427650.97883672063,
+    "RATES": 852599.2959372121,
+    "CREDIT": 427650.97883672506,
     "FX": 928072.0810746584,
-    "EQUITIES": 1499772.32203381,
+    "EQUITIES": 1499772.3886929075,
     "COMMODITIES": 2750027.5380299636
   },
   "limit_flags": [
@@ -68,7 +68,7 @@
     {
       "desk": "CREDIT",
       "metric_label": "Net DV01 ($/bp)",
-      "utilization_pct": 83.0058442581238,
+      "utilization_pct": 83.0058442581271,
       "status": "WARNING"
     }
   ],
@@ -127,11 +127,11 @@
   },
   "worst_stress": {
     "label": "COVID crash (19-Feb-2020 to 23-Mar-2020)",
-    "pnl": -27710301.83111283
+    "pnl": -27619704.171294395
   },
-  "stressed_es_total": 26927051.404048715,
-  "sa_capital_total": 81682556.34832029,
-  "rwa_total": 1021031954.3540037,
+  "stressed_es_total": 26927063.82771602,
+  "sa_capital_total": 81682556.3483316,
+  "rwa_total": 1021031954.354145,
   "radar": [
     {
       "factor": "USDJPY",
@@ -143,12 +143,12 @@
     {
       "desk": "RATES",
       "factor": "UST_2Y",
-      "share_pct": 108.03665452067999
+      "share_pct": 108.03665452051365
     },
     {
       "desk": "FX",
       "factor": "USDJPY",
-      "share_pct": 93.89319079649326
+      "share_pct": 93.89319079649327
     },
     {
       "desk": "COMMODITIES",

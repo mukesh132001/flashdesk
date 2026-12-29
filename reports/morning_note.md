@@ -27,7 +27,7 @@ _Fictional positions, real market data. Educational FRTB simplifications._
 - PLA test: COMMODITIES Spearman 1.00, KS 0.004 (GREEN); CREDIT Spearman 0.52, KS 0.228 (RED); EQUITIES Spearman 1.00, KS 0.008 (GREEN); FX Spearman 1.00, KS 0.028 (GREEN); RATES Spearman 1.00, KS 0.024 (GREEN).
 
 ## Stress and capital
-- Worst stress: COVID crash (19-Feb-2020 to 23-Mar-2020) at -$27.71m for the book.
+- Worst stress: COVID crash (19-Feb-2020 to 23-Mar-2020) at -$27.62m for the book.
 - Stressed ES (reduced-set, 2008 window) $26.93m; simplified SA capital $81.68m, RWA $1,021.03m.
 - Reverse stress: the book's $25.00m stress-loss limit is hit by a 6.2-sigma 10-day move led by BRENT -45% and SPY -4%.
 
