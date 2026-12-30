@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-29",
   "constants": [
     1,
     10,
@@ -10,71 +10,65 @@
     250,
     2008
   ],
-  "total_hpl": 587067.7151130246,
-  "total_mtd": -1020851.3248863013,
+  "total_hpl": -106851.4474192879,
+  "total_mtd": -291536.7847193222,
   "desk_hpl": {
-    "RATES": 58761.19285476951,
-    "CREDIT": -69815.01757015489,
-    "FX": 31315.112186633483,
-    "EQUITIES": 334489.6362259346,
-    "COMMODITIES": 232316.7914158418
+    "RATES": 74661.79182653673,
+    "CREDIT": 104177.84837741332,
+    "FX": 182223.71161721094,
+    "EQUITIES": 377820.8132668621,
+    "COMMODITIES": -845735.6125073109
   },
   "desk_driver": {
     "RATES": {
       "component": "carry/theta",
-      "amount": 66001.51287209842
+      "amount": 65520.498174867265
     },
     "CREDIT": {
       "component": "credit",
-      "amount": -213104.63779754663
+      "amount": 78726.97620767806
     },
     "FX": {
       "component": "FX",
-      "amount": 30198.48059462966
+      "amount": 170138.34188891406
     },
     "EQUITIES": {
       "component": "equity",
-      "amount": 260941.18615458102
+      "amount": 388207.67015925236
     },
     "COMMODITIES": {
       "component": "commodity",
-      "amount": 232316.79141584324
+      "amount": -845735.6125073077
     }
   },
   "unexplained_flags": [],
-  "total_var99": 3602518.5588605436,
+  "total_var99": 3653811.862864039,
   "total_var99_limit": 5000000.0,
-  "total_es_lh": 10115372.525645904,
+  "total_es_lh": 9990291.852037486,
   "desk_var99": {
-    "RATES": 852599.2959372121,
-    "CREDIT": 427650.97883672506,
-    "FX": 928072.0810746584,
-    "EQUITIES": 1499772.3886929075,
-    "COMMODITIES": 2750027.5380299636
+    "RATES": 845111.577045907,
+    "CREDIT": 426175.9807816204,
+    "FX": 923229.786348667,
+    "EQUITIES": 1586308.2535194536,
+    "COMMODITIES": 2644298.750095948
   },
   "limit_flags": [
     {
       "desk": "COMMODITIES",
-      "metric_label": "Gross commodity delta ($/1%)",
-      "utilization_pct": 81.51682484718077,
-      "status": "WARNING"
-    },
-    {
-      "desk": "COMMODITIES",
       "metric_label": "1d 99% VaR (HS)",
-      "utilization_pct": 91.66758460099878,
+      "utilization_pct": 88.14329166986494,
       "status": "WARNING"
     },
     {
       "desk": "CREDIT",
       "metric_label": "Net DV01 ($/bp)",
-      "utilization_pct": 83.0058442581271,
+      "utilization_pct": 82.78895797730702,
       "status": "WARNING"
     }
   ],
   "backtest": {
     "COMMODITIES": {
-      "exceptions": 12,
+      "exceptions": 11,
       "zone": "RED"
     },
     "CREDIT": {
@@ -105,7 +99,7 @@
       "zone": "GREEN"
     },
     "CREDIT": {
-      "spearman": 0.5165,
+      "spearman": 0.5212,
       "ks": 0.228,
       "zone": "RED"
     },
@@ -115,27 +109,27 @@
       "zone": "GREEN"
     },
     "FX": {
-      "spearman": 0.9962,
+      "spearman": 0.9961,
       "ks": 0.028,
       "zone": "GREEN"
     },
     "RATES": {
       "spearman": 0.9996,
-      "ks": 0.024,
+      "ks": 0.02,
       "zone": "GREEN"
     }
   },
   "worst_stress": {
     "label": "COVID crash (19-Feb-2020 to 23-Mar-2020)",
-    "pnl": -27619704.171294395
+    "pnl": -27530301.323393337
   },
-  "stressed_es_total": 26927063.82771602,
-  "sa_capital_total": 81682556.3483316,
-  "rwa_total": 1021031954.354145,
+  "stressed_es_total": 27063502.05523081,
+  "sa_capital_total": 81606634.04237708,
+  "rwa_total": 1020082925.5297135,
   "radar": [
     {
       "factor": "USDJPY",
-      "z_score": -1.93,
+      "z_score": -1.97,
       "regime_flag": "COMPRESSED"
     }
   ],
@@ -143,26 +137,27 @@
     {
       "desk": "RATES",
       "factor": "UST_2Y",
-      "share_pct": 108.03665452051365
+      "share_pct": 105.38590442479136
     },
     {
       "desk": "FX",
       "factor": "USDJPY",
-      "share_pct": 93.89319079649327
+      "share_pct": 93.82570744347086
     },
     {
       "desk": "COMMODITIES",
       "factor": "BRENT",
-      "share_pct": 99.67692545091728
+      "share_pct": 99.9812787333955
     }
   ],
   "stale_factors": [
-    "BRENT",
-    "WTI"
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY"
   ],
   "reverse_total": {
     "limit": 25000000.0,
     "k10": 6.2,
-    "lead": "BRENT -45% and SPY -4%"
+    "lead": "BRENT -45% and SPY -5%"
   }
 }
