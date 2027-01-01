@@ -5,24 +5,24 @@ UST_2Y,market,UST_2Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
 UST_5Y,market,UST_5Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
 UST_10Y,market,UST_10Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
 UST_30Y,market,UST_30Y,rates,FRED/Yahoo prints,249,60,true,false,,,,,
-IG_OAS,market,IG_OAS,credit,FRED/Yahoo prints,251,61,true,true,,,,,
-HY_OAS,market,HY_OAS,credit,FRED/Yahoo prints,251,61,true,true,,,,,
-HYG,market,HYG,credit,FRED/Yahoo prints,251,61,true,false,,,,,
+IG_OAS,market,IG_OAS,credit,FRED/Yahoo prints,251,60,true,true,,,,,
+HY_OAS,market,HY_OAS,credit,FRED/Yahoo prints,251,60,true,true,,,,,
+HYG,market,HYG,credit,FRED/Yahoo prints,251,60,true,false,,,,,
 EURUSD,market,EURUSD,fx,FRED/Yahoo prints,249,60,true,false,,,,,
 USDJPY,market,USDJPY,fx,FRED/Yahoo prints,249,60,true,false,,,,,
 GBPUSD,market,GBPUSD,fx,FRED/Yahoo prints,249,60,true,false,,,,,
-SPY,market,SPY,equity,FRED/Yahoo prints,251,61,true,false,,,,,
-QQQ,market,QQQ,equity,FRED/Yahoo prints,251,61,true,false,,,,,
-XLK,market,XLK,equity,FRED/Yahoo prints,251,61,true,false,,,,,
-XLF,market,XLF,equity,FRED/Yahoo prints,251,61,true,false,,,,,
-XLE,market,XLE,equity,FRED/Yahoo prints,251,61,true,false,,,,,
-XLV,market,XLV,equity,FRED/Yahoo prints,251,61,true,false,,,,,
-VIX,market,VIX,vol,FRED/Yahoo prints,251,61,true,false,,,,,
-GLD,market,GLD,commodity,FRED/Yahoo prints,251,61,true,false,,,,,
+SPY,market,SPY,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+QQQ,market,QQQ,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLK,market,XLK,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLF,market,XLF,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLE,market,XLE,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+XLV,market,XLV,equity,FRED/Yahoo prints,251,60,true,false,,,,,
+VIX,market,VIX,vol,FRED/Yahoo prints,251,60,true,false,,,,,
+GLD,market,GLD,commodity,FRED/Yahoo prints,251,60,true,false,,,,,
 BRENT,market,BRENT,commodity,FRED/Yahoo prints,247,59,true,false,,,,,
-WTI,market,WTI,commodity,FRED/Yahoo prints,251,61,true,false,,,,,
-BASIS_NWU_2030,issuer_basis,IG_OAS,credit,own trades in Northwind Utilities 4.80% 15-Jun-2030,3,0,false,true,CREDIT,40,53.914328366507824,-23657.924257132272,1275501.096869
-BASIS_APX_2035,issuer_basis,IG_OAS,credit,own trades in Apex Financial 5.20% 01-Mar-2035,2,0,false,true,CREDIT,40,53.914328366507824,-30872.44112198575,1664466.928126419
-BASIS_GRN_2031,issuer_basis,HY_OAS,credit,own trades in Granite Industrials 7.25% 01-Sep-2031,5,0,false,true,CREDIT,60,239.9794015887311,-28602.31573653831,6863966.6145064095
-BASIS_HBR_2030,issuer_basis,HY_OAS,credit,own trades in Harbor Retail 8.00% 15-Apr-2030,3,0,false,true,CREDIT,60,239.9794015887311,-12661.303481834062,3038452.0329038557
-BASIS_SKY_2032,issuer_basis,HY_OAS,credit,own trades in Skyline Telecom 6.75% 15-Jan-2032,3,0,false,true,CREDIT,60,239.9794015887311,-17906.377658397945,4297161.795084163
+WTI,market,WTI,commodity,FRED/Yahoo prints,251,60,true,false,,,,,
+BASIS_NWU_2030,issuer_basis,IG_OAS,credit,own trades in Northwind Utilities 4.80% 15-Jun-2030,3,0,false,true,CREDIT,40,53.80111739128106,-23657.092293203794,1272777.9996030277
+BASIS_APX_2035,issuer_basis,IG_OAS,credit,own trades in Apex Financial 5.20% 01-Mar-2035,2,0,false,true,CREDIT,40,53.80111739128106,-30897.361492713924,1662312.5727503488
+BASIS_GRN_2031,issuer_basis,HY_OAS,credit,own trades in Granite Industrials 7.25% 01-Sep-2031,5,0,false,true,CREDIT,60,239.96896955320378,-28550.84528421693,6851316.922726485
+BASIS_HBR_2030,issuer_basis,HY_OAS,credit,own trades in Harbor Retail 8.00% 15-Apr-2030,3,0,false,true,CREDIT,60,239.96896955320378,-12640.44446809451,3033314.433703135
+BASIS_SKY_2032,issuer_basis,HY_OAS,credit,own trades in Skyline Telecom 6.75% 15-Jan-2032,3,0,false,true,CREDIT,60,239.96896955320378,-17872.931929439645,4288949.058002186
